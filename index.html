@@ -1,0 +1,1433 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cars Battle: Kisah Nabi Ibrahim</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(180deg, #87CEEB 0%, #98D8C8 100%);
+            overflow-x: hidden;
+            height: 100%;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .welcome-screen h1 {
+            font-size: 48px;
+            color: #ffffff;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            animation: bounce 1s infinite alternate;
+        }
+
+        .welcome-screen p {
+            font-size: 20px;
+            color: #f0f0f0;
+            margin-bottom: 40px;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.4);
+        }
+
+        /* Car Selection */
+        .car-selection {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .selection-title {
+            text-align: center;
+            color: white;
+            font-size: 32px;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .players-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .player-section {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        .player-section h2 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .cars-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .car-card {
+            background: rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .car-card:hover {
+            transform: scale(1.05);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .car-card.selected {
+            border-color: #FF6B6B;
+            background: rgba(255,107,107,0.3);
+            transform: scale(1.05);
+        }
+
+        .car-icon {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+
+        .car-name {
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .team-name-input {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 18px;
+            border: 3px solid rgba(255,255,255,0.4);
+            border-radius: 15px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .team-name-input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .team-name-input:focus {
+            outline: none;
+            border-color: #FF6B6B;
+            background: rgba(255,255,255,0.3);
+        }
+
+        .ready-btn {
+            display: block;
+            margin: 30px auto 0;
+            background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+            color: white;
+            border: none;
+            padding: 15px 60px;
+            font-size: 22px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .ready-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .ready-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Countdown Screen */
+        .countdown-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .countdown-title {
+            color: white;
+            font-size: 48px;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+        }
+
+        .countdown-number {
+            font-size: 150px;
+            color: #FFD700;
+            font-weight: bold;
+            text-shadow: 5px 5px 10px rgba(0,0,0,0.5);
+            animation: countdownPulse 1s ease-in-out infinite;
+            margin-bottom: 40px;
+        }
+
+        .countdown-racers {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 50px;
+            margin-top: 30px;
+        }
+
+        .countdown-racer {
+            text-align: center;
+        }
+
+        .countdown-car {
+            font-size: 100px;
+            margin-bottom: 15px;
+            animation: carBounce 0.5s ease-in-out infinite;
+        }
+
+        .countdown-name {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .countdown-vs {
+            font-size: 60px;
+            color: #FF6B6B;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        /* Race Screen */
+        .race-screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .split-screen {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .player-panel {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player-panel.player1 {
+            border: 3px solid rgba(78,205,196,0.5);
+        }
+
+        .player-panel.player2 {
+            border: 3px solid rgba(255,107,107,0.5);
+        }
+
+        .race-track {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            min-height: 180px;
+            background: transparent;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .racer-name {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .track-container {
+            position: relative;
+            height: 80px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .finish-line {
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 100%;
+            width: 5px;
+            background: repeating-linear-gradient(
+                45deg,
+                #000,
+                #000 10px,
+                #fff 10px,
+                #fff 20px
+            );
+        }
+
+        .car-racer {
+            font-size: 50px;
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%) scaleX(-1);
+            transition: left 0.5s ease;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .car-racer.moving {
+            animation: carMove 0.3s ease-in-out;
+        }
+
+        .progress-bar-container {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #4ECDC4 0%, #44A08D 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .score {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .question-container {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(5px);
+            border-radius: 15px;
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-number {
+            color: #FFD700;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            color: white;
+            font-size: 18px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            flex-grow: 1;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .answer-btn {
+            background: rgba(255,255,255,0.25);
+            color: white;
+            border: 3px solid rgba(255,255,255,0.4);
+            padding: 15px;
+            font-size: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            background: rgba(255,255,255,0.4);
+            transform: translateY(-2px);
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .answer-btn.correct {
+            background: rgba(78,205,196,0.6);
+            border-color: #4ECDC4;
+            animation: correctPulse 0.5s ease;
+        }
+
+        .answer-btn.wrong {
+            background: rgba(255,107,107,0.6);
+            border-color: #FF6B6B;
+            animation: wrongShake 0.5s ease;
+        }
+
+        /* Speed Effects */
+        .speed-lines {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.8) 50%, transparent 100%);
+            animation: speedLine 0.3s ease-out;
+            pointer-events: none;
+        }
+
+        .boost-effect {
+            position: absolute;
+            font-size: 30px;
+            animation: boostEffect 0.5s ease-out forwards;
+            pointer-events: none;
+        }
+
+        /* Result Screen */
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .result-title {
+            font-size: 48px;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+        }
+
+        .winner-car {
+            font-size: 150px;
+            margin: 30px 0;
+            animation: victory 1s ease-in-out infinite;
+        }
+
+        .trophy {
+            font-size: 100px;
+            margin: 20px 0;
+            animation: trophySpin 2s ease-in-out infinite;
+        }
+
+        .final-scores {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px auto;
+            max-width: 500px;
+        }
+
+        .final-score-item {
+            color: white;
+            font-size: 24px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.4);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        @keyframes carBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes carMove {
+            0%, 100% { transform: translateY(-50%) scaleX(-1) scale(1); }
+            50% { transform: translateY(-50%) scaleX(-1) scale(1.1); }
+        }
+
+        @keyframes countdownPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        @keyframes victory {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(10deg); }
+        }
+
+        @keyframes trophySpin {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(15deg) scale(1.1); }
+        }
+
+        @keyframes speedLine {
+            0% { 
+                opacity: 0;
+                transform: translateX(-100%);
+            }
+            50% {
+                opacity: 1;
+            }
+            100% { 
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+
+        @keyframes boostEffect {
+            0% { 
+                opacity: 1; 
+                transform: translate(0, 0) scale(1);
+            }
+            100% { 
+                opacity: 0; 
+                transform: translate(-50px, -30px) scale(1.5);
+            }
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(78,205,196,0.8); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @media (max-width: 768px) {
+            .players-container,
+            .split-screen {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-screen h1 {
+                font-size: 32px;
+            }
+
+            .car-icon {
+                font-size: 50px;
+            }
+
+            .winner-car {
+                font-size: 100px;
+            }
+
+            .question-text {
+                font-size: 16px;
+            }
+
+            .answer-btn {
+                font-size: 14px;
+                padding: 12px;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container"><!-- Welcome Screen -->
+   <div class="welcome-screen" id="welcomeScreen">
+    <h1 id="gameTitle">Cars Battle</h1>
+    <p id="gameSubtitle">Tema: Kisah Nabi Ibrahim &amp; Nabi Ismail</p><button class="start-btn" id="startBtn">Mulai Balapan</button>
+   </div><!-- Car Selection -->
+   <div class="car-selection" id="carSelection">
+    <h1 class="selection-title">Pilih Mobilmu!</h1>
+    <div class="players-container">
+     <div class="player-section">
+      <h2>Pembalap 1</h2>
+      <div style="margin-bottom: 20px;"><input type="text" id="player1Name" class="team-name-input" placeholder="Masukkan Nama Pembalap" maxlength="20">
+      </div>
+      <div class="cars-grid" id="player1Cars"></div>
+     </div>
+     <div class="player-section">
+      <h2>Pembalap 2</h2>
+      <div style="margin-bottom: 20px;"><input type="text" id="player2Name" class="team-name-input" placeholder="Masukkan Nama Pembalap" maxlength="20">
+      </div>
+      <div class="cars-grid" id="player2Cars"></div>
+     </div>
+    </div><button class="ready-btn" id="readyBtn" disabled>Mulai</button>
+   </div><!-- Countdown Screen -->
+   <div class="countdown-screen" id="countdownScreen">
+    <div class="countdown-number" id="countdownNumber">
+     3
+    </div>
+    <div class="countdown-racers">
+     <div class="countdown-racer">
+      <div class="countdown-car" id="countdownCar1"></div>
+      <div class="countdown-name" id="countdownName1"></div>
+     </div>
+     <div class="countdown-vs">
+      VS
+     </div>
+     <div class="countdown-racer">
+      <div class="countdown-car" id="countdownCar2"></div>
+      <div class="countdown-name" id="countdownName2"></div>
+     </div>
+    </div>
+   </div><!-- Race Screen -->
+   <div class="race-screen" id="raceScreen">
+    <div class="split-screen"><!-- Player 1 Panel -->
+     <div class="player-panel player1">
+      <div class="race-track">
+       <div class="racer-name" id="racer1Name">
+        Pembalap 1
+       </div>
+       <div class="track-container">
+        <div class="car-racer" id="car1"></div>
+        <div class="finish-line"></div>
+       </div>
+       <div class="progress-bar-container">
+        <div class="progress-bar" id="progress1"><span id="progress1Text">0 m</span>
+        </div>
+       </div>
+       <div class="score">
+        Skor: <span id="score1">0</span>
+       </div>
+      </div>
+      <div class="question-container">
+       <div class="question-number" id="questionNumber1">
+        Pertanyaan 1 dari 10
+       </div>
+       <div class="question-text" id="questionText1"></div>
+       <div class="answers-grid" id="answersGrid1"></div>
+      </div>
+     </div><!-- Player 2 Panel -->
+     <div class="player-panel player2">
+      <div class="race-track">
+       <div class="racer-name" id="racer2Name">
+        Pembalap 2
+       </div>
+       <div class="track-container">
+        <div class="car-racer" id="car2"></div>
+        <div class="finish-line"></div>
+       </div>
+       <div class="progress-bar-container">
+        <div class="progress-bar" id="progress2"><span id="progress2Text">0 m</span>
+        </div>
+       </div>
+       <div class="score">
+        Skor: <span id="score2">0</span>
+       </div>
+      </div>
+      <div class="question-container">
+       <div class="question-number" id="questionNumber2">
+        Pertanyaan 1 dari 10
+       </div>
+       <div class="question-text" id="questionText2"></div>
+       <div class="answers-grid" id="answersGrid2"></div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Result Screen -->
+   <div class="result-screen" id="resultScreen">
+    <h1 class="result-title" id="resultTitle">Pemenang!</h1>
+    <div class="trophy">
+     🏆
+    </div>
+    <div class="winner-car" id="winnerCar"></div>
+    <div class="final-scores">
+     <div class="final-score-item" id="finalScore1">
+      Pembalap 1: 0 poin
+     </div>
+     <div class="final-score-item" id="finalScore2">
+      Pembalap 2: 0 poin
+     </div>
+    </div><button class="restart-btn" id="restartBtn">Balapan Lagi</button>
+   </div>
+  </div>
+  <script>
+        const defaultConfig = {
+            game_title: "Cars Battle",
+            game_subtitle: "Tema: Kisah Nabi Ibrahim dan Nabi Ismail",
+            start_button_text: "Mulai Balapan",
+            background_color: "#87CEEB",
+            secondary_surface_color: "#98D8C8",
+            text_color: "#ffffff",
+            primary_action_color: "#FF6B6B",
+            secondary_action_color: "#4ECDC4"
+        };
+
+        const cars = [
+            { icon: "🏎️", name: "Mobil Balap" },
+            { icon: "🚗", name: "Mobil Sport" },
+            { icon: "🚙", name: "Mobil SUV" },
+            { icon: "🚕", name: "Taksi Cepat" },
+            { icon: "🚐", name: "Van Turbo" },
+            { icon: "🚓", name: "Mobil Polisi" }
+        ];
+
+        const questions = [
+            // Tentang Nabi Ibrahim - Dasar
+            {
+                question: "Siapa nama nabi yang dijuluki 'Bapak Para Nabi'?",
+                answers: ["Nabi Ibrahim", "Nabi Musa", "Nabi Isa", "Nabi Adam"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ibrahim sangat taat kepada...",
+                answers: ["Allah Swt.", "Berhala", "Harta", "Tahta"],
+                correct: 0
+            },
+            {
+                question: "Apa yang dihancurkan Nabi Ibrahim?",
+                answers: ["Berhala", "Rumah", "Masjid", "Pasar"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ibrahim selalu bersikap...",
+                answers: ["Taat", "Marah", "Takut", "Sombong"],
+                correct: 0
+            },
+            {
+                question: "Siapa nama istri Nabi Ibrahim yang pertama?",
+                answers: ["Siti Hajar", "Siti Sarah", "Siti Maryam", "Siti Fatimah"],
+                correct: 0
+            },
+            // Tentang Nabi Ismail
+            {
+                question: "Siapa nama anak Nabi Ibrahim yang pertama?",
+                answers: ["Nabi Ismail", "Nabi Ishaq", "Nabi Yusuf", "Nabi Yakub"],
+                correct: 0
+            },
+            {
+                question: "Siapa ibu Nabi Ismail?",
+                answers: ["Siti Hajar", "Siti Sarah", "Siti Maryam", "Siti Aminah"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ismail sangat ... kepada orang tuanya",
+                answers: ["Patuh", "Benci", "Marah", "Durhaka"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ismail membantu ayahnya membangun...",
+                answers: ["Ka'bah", "Rumah", "Sekolah", "Pasar"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ismail adalah anak yang...",
+                answers: ["Shaleh", "Nakal", "Malas", "Sombong"],
+                correct: 0
+            },
+            // Kisah di Padang Pasir
+            {
+                question: "Nabi Ibrahim meninggalkan Siti Hajar dan Ismail di...",
+                answers: ["Padang Pasir", "Kota Besar", "Tepi Laut", "Bukit Tinggi"],
+                correct: 0
+            },
+            {
+                question: "Siti Hajar berlari-lari mencari air di antara Bukit...",
+                answers: ["Shafa dan Marwah", "Arafah dan Mina", "Uhud dan Badar", "Hira dan Tsur"],
+                correct: 0
+            },
+            {
+                question: "Air yang keluar pijakan kaki bayi Ismail disebut...",
+                answers: ["Air Zamzam", "Air Sungai", "Air Hujan", "Air Laut"],
+                correct: 0
+            },
+            {
+                question: "Air Zamzam keluar karena...",
+                answers: ["Kuasa Allah", "Hujan", "Sungai", "Banjir"],
+                correct: 0
+            },
+            {
+                question: "Air Zamzam sampai sekarang ada di...",
+                answers: ["Makkah", "Madinah", "Jakarta", "Mesir"],
+                correct: 0
+            },
+            // Ujian Nabi Ibrahim
+            {
+                question: "Allah memerintahkan Nabi Ibrahim untuk...",
+                answers: ["Menyembelih Nabi Ismail", "Mengusir Nabi Ismail", "Menjual Nabi Ismail", "Memerdekakan Nabi Ismail"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ibrahim mendapat perintah Allah lewat...",
+                answers: ["Mimpi", "Malaikat", "Surat", "Telepon"],
+                correct: 0
+            },
+            {
+                question: "Ketika diberitahu akan disembelih, Nabi Ismail berkata...",
+                answers: ["Aku sabar", "Aku takut", "Aku lari", "Aku marah"],
+                correct: 0
+            },
+            {
+                question: "Allah mengganti Nabi Ismail dengan...",
+                answers: ["Seekor domba", "Seekor sapi", "Seekor ayam", "Seekor ikan"],
+                correct: 0
+            },
+            {
+                question: "Kisah Nabi Ibrahim mengajarkan kita untuk...",
+                answers: ["Taat kepada Allah", "Takut kepada syaitan", "Lari dari ujian", "Marah akan masalah"],
+                correct: 0
+            },
+            // Membangun Ka'bah
+            {
+                question: "Ka'bah dibangun oleh Nabi Ibrahim dan...",
+                answers: ["Nabi Ismail", "Nabi Ishaq", "Nabi Musa", "Nabi Isa"],
+                correct: 0
+            },
+            {
+                question: "Ka'bah berbentuk...",
+                answers: ["Kubus", "Bulat", "Segitiga", "Bintang"],
+                correct: 0
+            },
+            {
+                question: "Ka'bah dibangun untuk...",
+                answers: ["Beribadah kepada Allah", "Tempat berteduh", "Menyimpan berhala", "Menyimpan harta"],
+                correct: 0
+            },
+            {
+                question: "Warna kain penutup Ka'bah adalah...",
+                answers: ["Hitam", "Putih", "Merah", "Biru"],
+                correct: 0
+            },
+            {
+                question: "Umat Islam menghadap ke arah ... saat shalat",
+                answers: ["Ka'bah", "Timur", "Barat", "Utara"],
+                correct: 0
+            },
+            // Sifat-sifat Nabi Ibrahim
+            {
+                question: "Nabi Ibrahim dijuluki 'Khalilullah' yang artinya ...",
+                answers: ["Kekasih Allah", "Nabi Allah", "Rasul Allah", "Hamba Allah"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ibrahim selalu ... dalam menghadapi cobaan",
+                answers: ["Sabar", "Mengeluh", "Marah", "Sedih"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ibrahim sangat ... kepada tamu",
+                answers: ["Ramah", "Pelit", "Cuek", "Galak"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ibrahim mengajarkan kita untuk menyembah...",
+                answers: ["Allah", "Berhala", "Patung", "Bintang"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ibrahim adalah teladan dalam hal...",
+                answers: ["Ketaatan", "Kekayaan", "Kepintaran", "Kekuatan"],
+                correct: 0
+            },
+            // Keluarga Nabi Ibrahim
+            {
+                question: "Siapa nama ayah Nabi Ibrahim?",
+                answers: ["Azar", "Abdullah", "Abu Thalib", "Imran"],
+                correct: 0
+            },
+            {
+                question: "Ayah Nabi Ibrahim bekerja sebagai...",
+                answers: ["Pembuat patung", "Pedagang kain", "Petani gandum", "Penggembala ternak"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ibrahim punya berapa orang anak?",
+                answers: ["Dua orang", "Satu orang", "Tiga orang", "Empat orang"],
+                correct: 0
+            },
+            {
+                question: "Anak kedua Nabi Ibrahim bernama...",
+                answers: ["Nabi Ishaq", "Nabi Yusuf", "Nabi Yakub", "Nabi Musa"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ibrahim sangat sayang kepada...",
+                answers: ["Keluarganya", "Dirinya sendiri", "Hartanya", "Tahtanya"],
+                correct: 0
+            },
+            // Ibadah dan Doa
+            {
+                question: "Nabi Ibrahim selalu ... kepada Allah",
+                answers: ["Berdoa", "Mengeluh", "Marah", "Lupa"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ibrahim mengajarkan kita untuk ...",
+                answers: ["Berdoa", "Malas", "Bermain", "Tidur"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ibrahim bersyukur dengan cara...",
+                answers: ["Beribadah", "Sombong", "Pelit", "Lupa"],
+                correct: 0
+            },
+            {
+                question: "Ketika kesusahan, Nabi Ibrahim selalu...",
+                answers: ["Berpasrah", "Mengeluh", "Marah", "Mengumpat"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ibrahim mengajarkan kita untuk selalu...",
+                answers: ["Taat", "Lupa", "Malas", "Sombong"],
+                correct: 0
+            },
+            // Hikmah dan Pelajaran
+            {
+                question: "Dari kisah Nabi Ibrahim, kita belajar untuk...",
+                answers: ["Sabar", "Membantah", "Malas", "Takut"],
+                correct: 0
+            },
+            {
+                question: "Nabi Ismail mengajarkan kita untuk ... kepada orang tua",
+                answers: ["Patuh", "Durhana", "Marah", "Cuek"],
+                correct: 0
+            },
+            {
+                question: "Kisah air Zamzam mengajarkan kita untuk...",
+                answers: ["Percaya pada pertolongan Allah", "Putus asa", "Mengeluh", "Marah"],
+                correct: 0
+            },
+            {
+                question: "Membangun Ka'bah mengajarkan kita untuk...",
+                answers: ["Bekerja sama", "Sendiri saja", "Malas", "Egois"],
+                correct: 0
+            },
+            {
+                question: "Dari kisah Nabi Ibrahim dan Ismail, kita belajar tentang...",
+                answers: ["Kasih sayang", "Pertengkaran", "Kesombongan", "Keegoisan"],
+                correct: 0
+            },
+            // Tempat dan Lokasi
+            {
+                question: "Nabi Ibrahim berasal dari Negeri...",
+                answers: ["Irak", "Mesir", "Arab", "Indonesia"],
+                correct: 0
+            },
+            {
+                question: "Ka'bah berada di Kota...",
+                answers: ["Makkah", "Madinah", "Jakarta", "Mesir"],
+                correct: 0
+            },
+            {
+                question: "Bukit Shafa dan Marwah ada di ...",
+                answers: ["Makkah", "Madinah", "Jakarta", "Mesir"],
+                correct: 0
+            },
+            {
+                question: "Orang yang pergi ke Ka'bah untuk beribadah disebut...",
+                answers: ["Jamaah Haji", "Wisatawan", "Pedagang", "Turis"],
+                correct: 0
+            },
+            {
+                question: "Setiap tahun, jutaan umat Islam pergi ke Makkah untuk...",
+                answers: ["Ibadah Haji", "Berlibur", "Berdagang", "Sekolah"],
+                correct: 0
+            }
+        ];
+
+        let gameState = {
+            player1Car: null,
+            player2Car: null,
+            player1Name: "Pembalap 1",
+            player2Name: "Pembalap 2",
+            currentQuestion: 0,
+            scores: [0, 0],
+            progress: [0, 0],
+            questionsAsked: [],
+            player1Questions: [],
+            player2Questions: [],
+            player1Answered: false,
+            player2Answered: false
+        };
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function initGame() {
+            document.getElementById('startBtn').addEventListener('click', showCarSelection);
+            document.getElementById('readyBtn').addEventListener('click', startRace);
+            document.getElementById('restartBtn').addEventListener('click', restartGame);
+            
+            renderCarSelection();
+        }
+
+        function renderCarSelection() {
+            const player1Grid = document.getElementById('player1Cars');
+            const player2Grid = document.getElementById('player2Cars');
+            
+            player1Grid.innerHTML = '';
+            player2Grid.innerHTML = '';
+            
+            cars.forEach((car, index) => {
+                const card1 = createCarCard(car, 1, index);
+                const card2 = createCarCard(car, 2, index);
+                player1Grid.appendChild(card1);
+                player2Grid.appendChild(card2);
+            });
+        }
+
+        function createCarCard(car, player, index) {
+            const card = document.createElement('div');
+            card.className = 'car-card';
+            card.innerHTML = `
+                <div class="car-icon">${car.icon}</div>
+                <div class="car-name">${car.name}</div>
+            `;
+            
+            card.addEventListener('click', () => selectCar(player, index, card));
+            return card;
+        }
+
+        function selectCar(player, index, card) {
+            const gridId = player === 1 ? 'player1Cars' : 'player2Cars';
+            const grid = document.getElementById(gridId);
+            const cards = grid.querySelectorAll('.car-card');
+            
+            cards.forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            
+            if (player === 1) {
+                gameState.player1Car = cars[index];
+            } else {
+                gameState.player2Car = cars[index];
+            }
+            
+            checkReadyButton();
+        }
+
+        function checkReadyButton() {
+            const readyBtn = document.getElementById('readyBtn');
+            if (gameState.player1Car && gameState.player2Car) {
+                readyBtn.disabled = false;
+            }
+        }
+
+        function showCarSelection() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('carSelection').style.display = 'block';
+        }
+
+        function startRace() {
+            const name1 = document.getElementById('player1Name').value.trim();
+            const name2 = document.getElementById('player2Name').value.trim();
+            gameState.player1Name = name1 || "Pembalap 1";
+            gameState.player2Name = name2 || "Pembalap 2";
+            
+            document.getElementById('carSelection').style.display = 'none';
+            document.getElementById('countdownScreen').style.display = 'block';
+            
+            document.getElementById('countdownCar1').textContent = gameState.player1Car.icon;
+            document.getElementById('countdownCar2').textContent = gameState.player2Car.icon;
+            document.getElementById('countdownName1').textContent = gameState.player1Name;
+            document.getElementById('countdownName2').textContent = gameState.player2Name;
+            
+            let count = 3;
+            const countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    document.getElementById('countdownNumber').textContent = count;
+                } else {
+                    document.getElementById('countdownNumber').textContent = 'GO!';
+                    setTimeout(() => {
+                        clearInterval(countdownInterval);
+                        document.getElementById('countdownScreen').style.display = 'none';
+                        document.getElementById('raceScreen').style.display = 'block';
+                        initializeRace();
+                    }, 500);
+                }
+            }, 1000);
+        }
+
+        function initializeRace() {
+            document.getElementById('car1').textContent = gameState.player1Car.icon;
+            document.getElementById('car2').textContent = gameState.player2Car.icon;
+            document.getElementById('racer1Name').textContent = gameState.player1Name;
+            document.getElementById('racer2Name').textContent = gameState.player2Name;
+            
+            gameState.questionsAsked = shuffleArray([...questions]).slice(0, 10);
+            
+            gameState.player1Questions = gameState.questionsAsked.map(q => ({
+                ...q,
+                answers: shuffleArray([...q.answers]),
+                correctAnswer: q.answers[q.correct]
+            }));
+            
+            const shuffledOrder = shuffleArray([...Array(10).keys()]);
+            gameState.player2Questions = shuffledOrder.map(i => {
+                const q = gameState.questionsAsked[i];
+                return {
+                    ...q,
+                    answers: shuffleArray([...q.answers]),
+                    correctAnswer: q.answers[q.correct]
+                };
+            });
+            
+            gameState.currentQuestion = 0;
+            gameState.scores = [0, 0];
+            gameState.progress = [0, 0];
+            gameState.player1Answered = false;
+            gameState.player2Answered = false;
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (gameState.currentQuestion >= 10) {
+                setTimeout(() => {
+                    document.getElementById('raceScreen').style.display = 'none';
+                    showResults();
+                }, 1000);
+                return;
+            }
+            
+            gameState.player1Answered = false;
+            gameState.player2Answered = false;
+            
+            const q1 = gameState.player1Questions[gameState.currentQuestion];
+            document.getElementById('questionNumber1').textContent = `Pertanyaan ${gameState.currentQuestion + 1} dari 10`;
+            document.getElementById('questionText1').textContent = q1.question;
+            
+            const answersGrid1 = document.getElementById('answersGrid1');
+            answersGrid1.innerHTML = '';
+            
+            q1.answers.forEach((answer) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.addEventListener('click', () => checkAnswer(1, answer, btn, q1.correctAnswer));
+                answersGrid1.appendChild(btn);
+            });
+            
+            const q2 = gameState.player2Questions[gameState.currentQuestion];
+            document.getElementById('questionNumber2').textContent = `Pertanyaan ${gameState.currentQuestion + 1} dari 10`;
+            document.getElementById('questionText2').textContent = q2.question;
+            
+            const answersGrid2 = document.getElementById('answersGrid2');
+            answersGrid2.innerHTML = '';
+            
+            q2.answers.forEach((answer) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.addEventListener('click', () => checkAnswer(2, answer, btn, q2.correctAnswer));
+                answersGrid2.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(player, selectedAnswer, btn, correctAnswer) {
+            if (player === 1 && gameState.player1Answered) return;
+            if (player === 2 && gameState.player2Answered) return;
+            
+            const gridId = player === 1 ? 'answersGrid1' : 'answersGrid2';
+            const allButtons = document.getElementById(gridId).querySelectorAll('.answer-btn');
+            
+            allButtons.forEach(b => b.disabled = true);
+            
+            const isCorrect = selectedAnswer === correctAnswer;
+            
+            if (isCorrect) {
+                btn.classList.add('correct');
+                gameState.scores[player - 1]++;
+                updateScore();
+                moveCar(player);
+                createSpeedEffect(player);
+            } else {
+                btn.classList.add('wrong');
+                allButtons.forEach(b => {
+                    if (b.textContent === correctAnswer) {
+                        b.classList.add('correct');
+                    }
+                });
+            }
+            
+            if (player === 1) {
+                gameState.player1Answered = true;
+            } else {
+                gameState.player2Answered = true;
+            }
+            
+            if (gameState.player1Answered && gameState.player2Answered) {
+                setTimeout(() => {
+                    gameState.currentQuestion++;
+                    showQuestion();
+                }, 2000);
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('score1').textContent = gameState.scores[0];
+            document.getElementById('score2').textContent = gameState.scores[1];
+        }
+
+        function moveCar(player) {
+            gameState.progress[player - 1] += 10;
+            const progress = Math.min(100, gameState.progress[player - 1]);
+            const distance = progress * 10;
+            
+            const carEl = document.getElementById(`car${player}`);
+            const progressBar = document.getElementById(`progress${player}`);
+            const progressText = document.getElementById(`progress${player}Text`);
+            
+            carEl.classList.add('moving');
+            carEl.style.left = `${progress * 0.85}%`;
+            
+            progressBar.style.width = progress + '%';
+            progressText.textContent = distance + ' m';
+            
+            setTimeout(() => {
+                carEl.classList.remove('moving');
+            }, 300);
+        }
+
+        function createSpeedEffect(player) {
+            const trackContainer = document.getElementById(`car${player}`).parentElement;
+            
+            const speedLine = document.createElement('div');
+            speedLine.className = 'speed-lines';
+            trackContainer.appendChild(speedLine);
+            
+            setTimeout(() => {
+                speedLine.remove();
+            }, 300);
+            
+            const boost = document.createElement('div');
+            boost.className = 'boost-effect';
+            boost.textContent = '💨';
+            boost.style.left = document.getElementById(`car${player}`).style.left;
+            boost.style.top = '50%';
+            trackContainer.appendChild(boost);
+            
+            setTimeout(() => {
+                boost.remove();
+            }, 500);
+        }
+
+        function showResults() {
+            document.getElementById('resultScreen').style.display = 'block';
+            
+            const winner = gameState.scores[0] > gameState.scores[1] ? 1 : 
+                          gameState.scores[0] < gameState.scores[1] ? 2 : 0;
+            
+            if (winner === 0) {
+                document.getElementById('resultTitle').textContent = 'Seri!';
+                document.getElementById('winnerCar').textContent = '🤝';
+            } else {
+                const winnerName = winner === 1 ? gameState.player1Name : gameState.player2Name;
+                document.getElementById('resultTitle').textContent = `${winnerName} Menang!`;
+                document.getElementById('winnerCar').textContent = 
+                    winner === 1 ? gameState.player1Car.icon : gameState.player2Car.icon;
+            }
+            
+            document.getElementById('finalScore1').textContent = `${gameState.player1Name}: ${gameState.scores[0]} poin`;
+            document.getElementById('finalScore2').textContent = `${gameState.player2Name}: ${gameState.scores[1]} poin`;
+        }
+
+        function restartGame() {
+            gameState = {
+                player1Car: null,
+                player2Car: null,
+                player1Name: "Pembalap 1",
+                player2Name: "Pembalap 2",
+                currentQuestion: 0,
+                scores: [0, 0],
+                progress: [0, 0],
+                questionsAsked: [],
+                player1Questions: [],
+                player2Questions: [],
+                player1Answered: false,
+                player2Answered: false
+            };
+            
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('welcomeScreen').style.display = 'block';
+            document.getElementById('readyBtn').disabled = true;
+            
+            document.getElementById('car1').style.left = '0';
+            document.getElementById('car2').style.left = '0';
+            document.getElementById('progress1').style.width = '0%';
+            document.getElementById('progress2').style.width = '0%';
+            document.getElementById('progress1Text').textContent = '0 m';
+            document.getElementById('progress2Text').textContent = '0 m';
+            
+            document.getElementById('player1Name').value = '';
+            document.getElementById('player2Name').value = '';
+            
+            renderCarSelection();
+        }
+
+        async function onConfigChange(config) {
+            document.getElementById('gameTitle').textContent = config.game_title || defaultConfig.game_title;
+            document.getElementById('gameSubtitle').textContent = config.game_subtitle || defaultConfig.game_subtitle;
+            document.getElementById('startBtn').textContent = config.start_button_text || defaultConfig.start_button_text;
+            
+            const bgColor = config.background_color || defaultConfig.background_color;
+            const secondaryColor = config.secondary_surface_color || defaultConfig.secondary_surface_color;
+            document.body.style.background = `linear-gradient(180deg, ${bgColor} 0%, ${secondaryColor} 100%)`;
+            
+            const textColor = config.text_color || defaultConfig.text_color;
+            document.querySelectorAll('.welcome-screen h1, .welcome-screen p, .selection-title, .player-section h2, .car-name, .racer-name, .score, .question-text, .result-title, .final-score-item, .countdown-title, .countdown-name').forEach(el => {
+                el.style.color = textColor;
+            });
+            
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            document.querySelectorAll('.start-btn, .restart-btn').forEach(btn => {
+                btn.style.background = `linear-gradient(135deg, ${primaryColor} 0%, #FF8E53 100%)`;
+            });
+            
+            const secondaryActionColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+            document.querySelectorAll('.ready-btn').forEach(btn => {
+                btn.style.background = `linear-gradient(135deg, ${secondaryActionColor} 0%, #44A08D 100%)`;
+            });
+        }
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig: defaultConfig,
+                onConfigChange: onConfigChange,
+                mapToCapabilities: (config) => ({
+                    recolorables: [
+                        {
+                            get: () => config.background_color || defaultConfig.background_color,
+                            set: (value) => {
+                                config.background_color = value;
+                                window.elementSdk.setConfig({ background_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.secondary_surface_color || defaultConfig.secondary_surface_color,
+                            set: (value) => {
+                                config.secondary_surface_color = value;
+                                window.elementSdk.setConfig({ secondary_surface_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.text_color || defaultConfig.text_color,
+                            set: (value) => {
+                                config.text_color = value;
+                                window.elementSdk.setConfig({ text_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                            set: (value) => {
+                                config.primary_action_color = value;
+                                window.elementSdk.setConfig({ primary_action_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                            set: (value) => {
+                                config.secondary_action_color = value;
+                                window.elementSdk.setConfig({ secondary_action_color: value });
+                            }
+                        }
+                    ],
+                    borderables: [],
+                    fontEditable: undefined,
+                    fontSizeable: undefined
+                }),
+                mapToEditPanelValues: (config) => new Map([
+                    ["game_title", config.game_title || defaultConfig.game_title],
+                    ["game_subtitle", config.game_subtitle || defaultConfig.game_subtitle],
+                    ["start_button_text", config.start_button_text || defaultConfig.start_button_text]
+                ])
+            });
+        }
+
+        initGame();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99df4f4da50ce9cd',t:'MTc2MzA0NzgyMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
